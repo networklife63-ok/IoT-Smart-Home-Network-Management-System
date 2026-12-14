@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IoT Smart Home Network Management System</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#E9EDEE;--surface:#F7F9F9;--ink:#16201E;--muted:#58655F;--line:#CBD4D0;--accent:#B4236B;--on:#fff;--good:#1F7A4D;--warn:#9A5B00;--bad:#C0352B;--info:#2563A8;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101615;--surface:#18201E;--ink:#E8EFEC;--muted:#98A8A2;--line:#2B3935;--accent:#F27DB0;--on:#2A0F1C;--good:#4ADE9A;--warn:#F2B54A;--bad:#FF7468;--info:#6FA8E8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101615;--surface:#18201E;--ink:#E8EFEC;--muted:#98A8A2;--line:#2B3935;--accent:#F27DB0;--on:#2A0F1C;--good:#4ADE9A;--warn:#F2B54A;--bad:#FF7468;--info:#6FA8E8;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Hanken Grotesk",system-ui,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 48px}
+h1,h2,h3{font-family:Outfit,"Segoe UI",sans-serif;font-weight:700;line-height:1.12;margin:0}
+h1{font-size:clamp(32px,5.6vw,54px)}h2{font-size:26px;margin-bottom:12px}h3{font-size:18px;margin-bottom:6px}
+.intro{max-width:66ch;color:var(--muted);font-size:18px;margin:14px 0 24px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+button,input[type=number]{font:600 15px "Hanken Grotesk",sans-serif;color:var(--ink);background:var(--surface);border:1.5px solid var(--ink);border-radius:8px;padding:8px 13px}
+button{cursor:pointer}button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}button.sm{padding:4px 10px;font-size:14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--muted)}
+.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:14px}
+.muted{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);margin:16px 0;background:var(--surface);border:1.5px solid var(--line);border-radius:10px}
+.stats div{padding:12px 14px;border-left:1.5px solid var(--line)}.stats div:first-child{border-left:0}
+.stats b{display:block;font:700 26px/1.1 Outfit,sans-serif}.stats span{font-size:14px;color:var(--muted)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.stats div:nth-child(odd){border-left:0}.stats div:nth-child(n+3){border-top:1.5px solid var(--line)}}
+.main-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:960px){.main-grid{grid-template-columns:1fr}}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.dev{border:1.5px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.dev.unk{border-color:var(--bad)}.dev.off{opacity:.65}
+.dev b{font-size:16px}.dev .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.temp{font:700 28px Outfit,sans-serif}
+.track{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.track i{display:block;height:100%;background:var(--accent)}
+ul.l{list-style:none;margin:6px 0 0;padding:0;font-size:14px;max-height:230px;overflow-y:auto}ul.l li{padding:6px 0;border-top:1px solid var(--line)}
+.mq li{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all}
+.s-critical b{color:var(--bad)}.s-warn b{color:var(--warn)}.s-info b{color:var(--info)}
+canvas{width:100%;height:auto;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.tabs button{border-radius:6px 6px 0 0}.tabs button[aria-selected=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:600}
+.toast{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;max-width:320px;z-index:5;font-weight:600}
+section.ov{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:32px}
+@media(max-width:900px){section.ov{grid-template-columns:1fr}}
+ol.steps{margin:0;padding-left:22px}ol.steps li{margin-bottom:10px;padding-left:4px}
+dl{margin:0}dt{font-weight:700;margin-top:12px}dd{margin:2px 0 0;color:var(--muted)}
+footer{margin-top:36px;font-size:14px;color:var(--muted);max-width:80ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>IoT Smart Home Network Management System</h1>
+<p class="intro">See every smart device on your home network, control the ones that support it, watch how much energy they use, and get warned when something unknown joins. The dashboard below simulates a home with ten devices. Everything is live: switch things on and off, run a scene, or let an unknown device sneak in.</p>
+
+<div class="bar">
+<button class="main" data-act="scan" id="scanbtn">Scan network</button>
+<button data-act="scene" data-s="home">Home scene</button><button data-act="scene" data-s="night">Night scene</button><button data-act="scene" data-s="away">Away scene</button>
+<button data-act="simunk">Simulate unknown device</button><button data-act="simdrop">Simulate Wi-Fi drop</button>
+<label><input type="checkbox" id="rnd" checked> Random events</label>
+<label>Speed <input type="range" id="speed" min="1" max="5" value="3"></label>
+</div>
+<div class="muted" id="scanmsg" role="status">Starting network scan…</div>
+
+<div class="stats">
+<div><b id="s1">0</b><span>Devices online</span></div>
+<div><b id="s2">0 W</b><span>Power now</span></div>
+<div><b id="s3">0 kWh</b><span>Energy today</span></div>
+<div><b id="s4">0.00</b><span>Cost today</span></div>
+<div><b id="s5">0</b><span>Unknown devices</span></div>
+<div><b id="s6">07:00</b><span>Home time</span></div>
+</div>
+
+<div class="main-grid">
+<div class="panel"><h3>Devices</h3><div class="cards" id="cards"></div></div>
+<div>
+<div class="panel"><h3>Security alerts</h3><div class="muted" id="blk">No blocked devices</div><ul class="l" id="alerts"></ul></div>
+<div class="panel" style="margin-top:16px"><h3>MQTT messages</h3><div class="muted">Commands go out as PUB on a “set” topic, and devices answer with SUB on a “state” topic.</div><ul class="l mq" id="mq"></ul></div>
+</div>
+</div>
+
+<div class="two">
+<div class="panel"><h3>Live power</h3><div class="muted">Total watts, last 60 minutes of home time.</div><canvas id="c1" width="880" height="320"></canvas>
+<h3 style="margin-top:12px;font-size:16px">Power by device</h3><div id="bars"></div></div>
+<div class="panel"><h3>Usage report</h3>
+<div class="bar tabs" role="tablist" style="margin:6px 0"><button role="tab" id="t1" aria-selected="true" data-act="rtab" data-t="day">Today by hour</button><button role="tab" id="t2" aria-selected="false" data-act="rtab" data-t="week">Last 7 days</button><label style="margin-left:auto">Tariff per kWh <input type="number" id="tar" value="0.30" step="0.01" min="0" style="width:80px"></label></div>
+<canvas id="c2" width="880" height="320"></canvas>
+<div class="scroll"><table><thead><tr><th>Device</th><th>Energy today</th><th>Share</th><th>Hours on</th></tr></thead><tbody id="rep"></tbody></table></div></div>
+</div>
+
+<section class="ov">
+<div>
+<h2>How it works</h2>
+<ol class="steps">
+<li>Discover: the system scans the network and lists every device with its address and maker.</li>
+<li>Monitor: devices report their state and power use over MQTT, a lightweight messaging protocol.</li>
+<li>Control: commands from the web interface are published to a device’s topic and confirmed when it replies.</li>
+<li>Analyse: energy readings build live charts and daily and weekly usage reports.</li>
+<li>Protect: unknown devices and unusual events, like a door left unlocked, raise security alerts.</li>
+</ol>
+</div>
+<div>
+<h2>Technology options</h2>
+<dl>
+<dt>Back end</dt><dd>Python or Node.js to discover devices, talk MQTT and serve the API.</dd>
+<dt>Messaging</dt><dd>MQTT, with a broker such as Mosquitto on the home network.</dd>
+<dt>Web interface</dt><dd>React. This prototype uses plain JavaScript.</dd>
+<dt>Hardware</dt><dd>A Raspberry Pi as the hub, and ESP32 boards for custom sensors and smart plugs.</dd>
+<dt>Storage</dt><dd>Firebase or MySQL for readings, reports and alert history.</dd>
+</dl>
+</div>
+</section>
+<footer>This is a browser simulation. The devices, network scan, energy readings and unknown devices are all simulated, and nothing on a real network is scanned or controlled. A real system would need authentication and a secure MQTT broker.</footer>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const gauss=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*Math.random())},pick=a=>a[Math.floor(Math.random()*a.length)];
+const hh=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
+const mk=(id,name,room,type,ip,mac,vendor,w,x={})=>({id,name,room,type,ip,mac,vendor,w,known:true,online:true,on:false,pw:0,wh:0,min:0,found:false,...x});
+let D=[mk('lamp1','Lamp','Living room','light','192.168.1.21','A4:CF:12:3B:7E:01','Espressif',9,{on:true,wh:20,min:60}),mk('lamp2','Lamp','Bedroom','light','192.168.1.22','A4:CF:12:3B:7E:02','Espressif',9),
+mk('tv','Smart TV','Living room','tv','192.168.1.30','D0:03:DF:5A:11:C4','Samsung',95,{on:true,wh:80,min:30}),mk('kettle','Kettle plug','Kitchen','plug','192.168.1.41','60:01:94:AA:20:5F','Tuya',1800,{kt:0}),
+mk('heat','Thermostat','Hallway','thermo','192.168.1.50','B8:27:EB:19:C3:D2','Raspberry Pi',1200,{on:true,temp:19.2,target:21,wh:900,min:200}),mk('vac','Robot vacuum','Hallway','vac','192.168.1.60','7C:78:B2:44:90:6E','Roborock',55,{vt:0}),
+mk('fridge','Fridge','Kitchen','fridge','192.168.1.70','30:AE:A4:0F:88:21','Espressif',90,{on:true,wh:480,min:420}),mk('lock','Front door lock','Entrance','lock','192.168.1.80','84:0D:8E:61:02:AB','Espressif',0,{on:true,um:0}),
+mk('cam','Hall camera','Entrance','camera','192.168.1.90','EC:71:DB:77:3C:19','Reolink',5,{on:true,wh:40,min:420}),mk('spk','Smart speaker','Living room','speaker','192.168.1.35','F0:27:2D:C4:5A:90','Amazon',4,{on:true,wh:30,min:120})];
+let sim=420,tickN=0,interval=1000,ml=[],alertsL=[],blocked=[],H=[],uid=1,rtab='day',toastT,scanning=false;
+const hr=[.18,.17,.16,.16,.17,.25,.46,...Array(17).fill(0)],wk=[6.1,7.4,5.8,8.2,6.9,7.7,0];
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)};
+const slug=s=>s.toLowerCase().replace(/\s+/g,'-'),topic=(d,k)=>'home/'+slug(d.room)+'/'+d.id+'/'+k;
+const clock=()=>hh(sim);
+function mqtt(dir,t,p){ml.unshift('<li><b>'+dir+'</b> '+t+' <span class="muted">'+p+'</span></li>');ml=ml.slice(0,14);$('#mq').innerHTML=ml.join('')}
+function alert_(sev,msg){alertsL.unshift('<li class="s-'+sev+'"><b>'+clock()+'</b> '+msg+'</li>');alertsL=alertsL.slice(0,25);$('#alerts').innerHTML=alertsL.join('')}
+const stateText=d=>d.type==='lock'?(d.on?'LOCKED':'UNLOCKED'):d.type==='thermo'?'target='+d.target+' temp='+d.temp.toFixed(1):d.on?'ON':'OFF';
+function control(id,cmd,val,quiet){const d=D.find(x=>x.id===id);mqtt('PUB',topic(d,'set'),cmd==='target'?'target='+val:val?'ON':'OFF');
+if(!d.online){setTimeout(()=>{mqtt('ERR',topic(d,'state'),'no response, device offline');if(!quiet)toast(d.name+' is offline, command not delivered')},500);return}
+setTimeout(()=>{if(cmd==='target')d.target=val;else{d.on=val;if(d.type==='plug')d.kt=0;if(d.type==='vac')d.vt=0;if(d.type==='lock'&&val)d.um=0;if(d.type==='camera'&&!val)alert_('warn',d.name+' was switched off.')}mqtt('SUB',topic(d,'state'),stateText(d));cards()},300)}
+const scenes={home:[['lamp1','on',1],['spk','on',1],['heat','target',21]],night:[['lamp1','on',0],['lamp2','on',0],['tv','on',0],['spk','on',0],['lock','on',1],['heat','target',18]],away:[['lamp1','on',0],['lamp2','on',0],['tv','on',0],['kettle','on',0],['spk','on',0],['vac','on',0],['lock','on',1],['cam','on',1],['heat','target',16]]};
+
+function cards(){$('#cards').innerHTML=D.filter(d=>d.found).map(d=>{const st=!d.known?'Unknown':d.online?'Online':'Offline',col=!d.known?'bad':d.online?'good':'warn';
+let body='';
+if(!d.known)body='<div class="muted">Not recognised. Do you trust it?</div><div class="row"><button class="sm main" data-act="trust" data-id="'+d.id+'">Trust</button><button class="sm" data-act="block" data-id="'+d.id+'">Block</button></div>';
+else if(d.type==='thermo')body='<div class="temp"><span id="tp">'+d.temp.toFixed(1)+'</span>°C</div><div class="muted">Target '+d.target+'°C · <span id="ht"></span></div><div class="row"><button class="sm" data-act="tgt" data-id="'+d.id+'" data-d="-1" aria-label="Lower target">−</button><button class="sm" data-act="tgt" data-id="'+d.id+'" data-d="1" aria-label="Raise target">+</button></div>';
+else if(d.type==='fridge')body='<div class="muted">Monitor only</div>';
+else{const L={light:['On','Off','Turn off','Turn on'],tv:['On','Standby','Turn off','Turn on'],plug:['On','Off','Turn off','Turn on'],speaker:['On','Standby','Turn off','Turn on'],vac:['Cleaning','Docked','Stop cleaning','Start cleaning'],camera:['Recording','Disabled','Disable','Enable'],lock:['Locked','Unlocked','Unlock','Lock']}[d.type];
+body='<div class="muted">'+(d.on?L[0]:L[1])+'</div><div class="row"><button class="sm" data-act="ctl" data-id="'+d.id+'">'+(d.on?L[2]:L[3])+'</button></div>'}
+return '<div class="dev '+(!d.known?'unk':'')+(d.known&&!d.online?' off':'')+'"><b>'+d.name+'</b><div class="muted">'+d.room+'</div><div class="muted"><span class="dot" style="background:var(--'+col+')"></span>'+st+' · <span id="pw-'+d.id+'">'+Math.round(d.pw)+'</span> W</div><div class="muted" style="font-size:12px">'+d.ip+' · '+d.mac+'<br>'+d.vendor+'</div>'+body+'</div>'}).join('')||'<span class="muted">No devices found yet.</span>'}
+
+function tick(){tickN++;sim+=1;if(sim>=1440){sim-=1440;wk.shift();wk.push(0);hr.fill(0);D.forEach(d=>{d.wh=0;d.min=0})}
+let total=0;const bar=[];
+D.forEach(d=>{let p=0;
+if(d.online){switch(d.type){case'light':p=d.on?d.w:0;break;case'tv':p=d.on?d.w:1;break;case'plug':if(d.on&&++d.kt>=4){d.on=false;mqtt('SUB',topic(d,'state'),'OFF (auto cut-off, water boiled)');cards()}p=d.on?d.w:0;break;
+case'thermo':if(d.on){d.heating=d.heating?d.temp<d.target+.2:d.temp<d.target-.3;p=d.heating?d.w:2}d.temp+=d.heating?.08:-.03;d.temp=Math.max(15,d.temp);break;
+case'vac':if(d.on&&++d.vt>=45){d.on=false;mqtt('SUB',topic(d,'state'),'OFF (docked)');cards()}p=d.on?d.w:3;break;
+case'fridge':p=tickN%10<7?d.w:6;break;case'camera':p=d.on?d.w:0;break;case'speaker':p=d.on?d.w:1;break;default:p=0}
+if(d.type==='lock'&&!d.on&&++d.um===30)alert_('warn','Front door has been unlocked for 30 minutes.');
+p=p?p*(1+gauss()*.02):0;if(!d.known)p=3}
+d.pw=p;total+=p;d.wh+=p/60;if(p>(d.type==='tv'||d.type==='speaker'?2:0)&&d.type!=='lock')d.min++;
+if(d.found&&p>0)bar.push([d.name,p])});
+H.push(total);if(H.length>60)H.shift();hr[Math.floor(sim/60)]+=total/60000;
+if($('#rnd').checked){if(tickN%90===0)drop();if(tickN%260===130&&!D.some(d=>!d.known))addUnknown()}
+D.forEach(d=>{if(d.back&&tickN>=d.back){d.back=0;d.online=true;alert_('info',d.name+' is back online.');cards()}});
+ui(total,bar);draw()}
+function drop(){const c=D.filter(d=>d.known&&d.online&&d.found&&d.type!=='lock');if(!c.length)return;const d=pick(c);d.online=false;d.back=tickN+rand(15,35);alert_('warn',d.name+' dropped off the network (Wi-Fi lost).');cards()}
+const rand=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
+function addUnknown(){const v=pick(['Espressif','Tuya','Unknown vendor','Shenzhen device']),d=mk('u'+uid++,'Unknown device','Network','plug','192.168.1.'+rand(101,199),['02',...Array(5)].map(()=>rand(16,255).toString(16).toUpperCase().padStart(2,'0')).join(':').replace(/^(\w\w)/,'02'),v,3,{known:false,on:true,found:true});
+D.push(d);alert_('critical','Unknown device joined: '+d.ip+', '+d.mac+' ('+v+').');toast('Security alert: unknown device on your network');cards();}
+function scan(first){if(scanning)return;scanning=true;$('#scanbtn').disabled=true;let i=0;const list=D.filter(d=>d.known),n=list.length;
+const t=setInterval(()=>{i++;$('#scanmsg').textContent='Scanning 192.168.1.0/24… '+Math.round(100*i/(n+2))+'%';if(first&&i<=n){list[i-1].found=true;cards()}
+if(i>=n+2){clearInterval(t);scanning=false;$('#scanbtn').disabled=false;const f=D.filter(d=>d.found);$('#scanmsg').textContent='Scan complete: '+f.length+' devices found, '+f.filter(d=>!d.known).length+' unknown.';if(first)cards()}},first?300:250)}
+
+function ui(total,bar){const on=D.filter(d=>d.found&&d.online).length,kwh=hr.reduce((a,b)=>a+b,0);
+$('#s1').textContent=on;$('#s2').textContent=Math.round(total)+' W';$('#s3').textContent=kwh.toFixed(2)+' kWh';$('#s4').textContent=(kwh*(+$('#tar').value||0)).toFixed(2);$('#s5').textContent=D.filter(d=>!d.known).length;$('#s6').textContent=hh(sim);
+D.forEach(d=>{const e=$('#pw-'+d.id);if(e)e.textContent=Math.round(d.pw)});const h=D.find(d=>d.id==='heat');if($('#tp')){$('#tp').textContent=h.temp.toFixed(1);$('#ht').textContent=h.heating?'Heating':'Idle'}
+const mx=Math.max(100,...bar.map(b=>b[1]));$('#bars').innerHTML=bar.sort((a,b)=>b[1]-a[1]).map(([n,p])=>'<div style="display:grid;grid-template-columns:110px 1fr 56px;gap:8px;align-items:center;font-size:14px;margin:4px 0"><span>'+n+'</span><div class="track"><i style="width:'+100*p/mx+'%"></i></div><span class="muted">'+Math.round(p)+' W</span></div>').join('');
+const tot=D.reduce((a,d)=>a+d.wh,0)||1;$('#rep').innerHTML=D.filter(d=>d.found&&d.known&&d.wh>0).sort((a,b)=>b.wh-a.wh).map(d=>'<tr><td>'+d.name+' ('+d.room+')</td><td>'+(d.wh/1000).toFixed(2)+' kWh</td><td>'+Math.round(100*d.wh/tot)+'%</td><td>'+(d.min/60).toFixed(1)+' h</td></tr>').join('');
+$('#blk').textContent=blocked.length?'Blocked devices: '+blocked.join(', '):'No blocked devices';wk[6]=kwh}
+
+function draw(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
+const base=(id)=>{const c=$(id),x=c.getContext('2d');x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,440,160);x.font='11px "Hanken Grotesk",sans-serif';return x};
+const L=40,T=8,Bm=20,w=394,h=132;
+let x=base('#c1'),mx=Math.max(200,...H)*1.1;x.strokeStyle=g('--line');x.fillStyle=g('--muted');x.textAlign='right';
+for(let i=0;i<=3;i++){const y=T+h-h*i/3;x.beginPath();x.moveTo(L,y);x.lineTo(L+w,y);x.stroke();x.fillText(Math.round(mx*i/3)+' W',L-4,y+4)}
+x.strokeStyle=g('--accent');x.lineWidth=2;x.beginPath();H.forEach((v,i)=>{const px=L+w*i/59,py=T+h-h*v/mx;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+x=base('#c2');const vals=rtab==='day'?hr:wk,labs=rtab==='day'?vals.map((_,i)=>i%6===0?String(i).padStart(2,'0'):''):['-6d','-5d','-4d','-3d','-2d','-1d','Today'];
+const cur=rtab==='day'?Math.floor(sim/60):6;mx=Math.max(.5,...vals)*1.15;x.strokeStyle=g('--line');x.fillStyle=g('--muted');x.textAlign='right';
+for(let i=0;i<=3;i++){const y=T+h-h*i/3;x.beginPath();x.moveTo(L,y);x.lineTo(L+w,y);x.stroke();x.fillText((mx*i/3).toFixed(1),L-4,y+4)}
+const bw=w/vals.length;x.textAlign='center';vals.forEach((v,i)=>{x.fillStyle=g('--accent');x.globalAlpha=i>cur?.25:i===cur?1:.7;const bh=h*v/mx;x.fillRect(L+i*bw+2,T+h-bh,bw-4,bh);x.globalAlpha=1;x.fillStyle=g('--muted');x.fillText(labs[i],L+i*bw+bw/2,T+h+13)})}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id,d=D.find(x=>x.id===id);
+if(a==='scan')scan(false);
+else if(a==='ctl')control(id,'on',!d.on);
+else if(a==='tgt')control(id,'target',Math.min(26,Math.max(16,d.target+ +b.dataset.d)));
+else if(a==='scene'){scenes[b.dataset.s].forEach(([i,c,v],k)=>setTimeout(()=>control(i,c,v,true),k*120));toast(b.dataset.s[0].toUpperCase()+b.dataset.s.slice(1)+' scene sent')}
+else if(a==='simunk')addUnknown();
+else if(a==='simdrop')drop();
+else if(a==='trust'){d.known=true;d.name='Guest device';d.vendor+=' (trusted)';alert_('info','You trusted '+d.mac+'.');cards()}
+else if(a==='block'){blocked.push(d.mac);D=D.filter(x=>x.id!==id);alert_('info','Blocked '+d.mac+' from the network.');cards()}
+else if(a==='rtab'){rtab=b.dataset.t;$('#t1').setAttribute('aria-selected',rtab==='day');$('#t2').setAttribute('aria-selected',rtab==='week');draw()}});
+$('#speed').oninput=e=>{interval=[1500,1000,600,350,200][e.target.value-1]};
+mqtt('SUB','home/#','subscribed to all device topics');scan(true);
+(function loop(){tick();setTimeout(loop,interval)})();
+</script>
+</body>
+</html>
